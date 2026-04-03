@@ -1,0 +1,123 @@
+import json
+import os
+if os.path.exists("bank_data.json"):
+    with open("bank_data.json", "r") as f:
+        accounts = json.load(f)
+else:
+    accounts = {}
+
+def save_data():
+    with open("bank_data.json", "w") as f:
+        json.dump(accounts, f)
+
+#-------------------------------------------------------#
+
+while True:
+    print("\n=== BANK SYSTEM ===")
+    print("1. Create Account")
+    print("2. Login")
+    print("3. View Accounts")
+    print("4. Exit")
+    print("Enter the numbers only (1/2/3/4)")
+
+    choice = input("Enter choice: ")
+
+#create account
+    if choice == "1":
+        name = input("Enter name: ")
+        acc_no = input("Create account number: ")
+        pin = input("Set 4-digit PIN: ")
+
+        if acc_no in accounts:
+            print("Account number already exists!")
+        else:
+            accounts[acc_no] = {
+                "name": name,
+                "pin": pin,
+                "balance": 0,
+                "history": []
+            }
+            save_data()
+            print("Account created successfully!")
+
+    #login
+    elif choice == "2":
+        acc_no = input("Enter account number: ")
+        pin = input("Enter PIN: ")
+
+        if acc_no in accounts and accounts[acc_no]["pin"] == pin:
+
+            while True:
+                print(f"\nWelcome {accounts[acc_no]['name']}")
+                print("1. Deposit")
+                print("2. Withdraw")
+                print("3. Check Balance")
+                print("4. Transaction History")
+                print("5. Delete Account")
+                print("6. Logout")
+
+                ch = input("Enter choice: ")
+
+# DEPOSIT
+                if ch == "1":
+                    amt = int(input("Enter amount: "))
+                    accounts[acc_no]["balance"] += amt
+                    accounts[acc_no]["history"].append(f"Deposited {amt}")
+                    save_data()
+                    print("Money deposited!")
+
+# WITHDRAW
+                elif ch == "2":
+                    amt = int(input("Enter amount: "))
+                    if accounts[acc_no]["balance"] >= amt:
+                        accounts[acc_no]["balance"] -= amt
+                        accounts[acc_no]["history"].append(f"Withdrew {amt}")
+                        save_data()
+                        print("Money withdrawn!")
+                    else:
+                        print("Insufficient balance")
+
+# BALANCE
+                elif ch == "3":
+                    print("Balance:", accounts[acc_no]["balance"])
+
+# HISTORY
+                elif ch == "4":
+                    print("\nTransaction History:")
+                    if accounts[acc_no]["history"]:
+                        for h in accounts[acc_no]["history"]:
+                            print("-", h)
+                    else:
+                        print("No transactions yet")
+
+# DELETE ACCOUNT
+                elif ch == "5":
+                    confirm = input("Are you sure? (yes/no): ")
+                    if confirm == "yes":
+                        del accounts[acc_no]
+                        save_data()
+                        print("Account deleted")
+                        break
+ # LOGOUT
+                elif ch == "6":
+                    break
+
+                else:
+                    print("Invalid choice")
+
+        else:
+            print("Wrong account number or PIN")
+
+#VIEW
+    elif choice == "3":
+        print("\nAll Accounts:")
+        for acc in accounts:
+            print(acc, "-", accounts[acc]["name"])
+
+    elif choice == "4":
+        print("Thank you!")
+        break
+
+    else:
+        print("Invalid choice")
+print("Have a nice day")
